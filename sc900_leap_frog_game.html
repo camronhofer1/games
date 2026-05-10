@@ -1,0 +1,314 @@
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+#lg{position:relative;width:100%;height:600px;overflow:hidden;border-radius:12px;border:0.5px solid var(--color-border-tertiary);font-family:var(--font-sans);user-select:none}
+#lg-top{position:absolute;top:0;left:0;right:0;height:145px;background:#243d1a;padding:12px 16px 10px;z-index:2}
+#lg-water{position:absolute;top:145px;left:0;right:0;height:360px;background:#0d4f79;z-index:1;pointer-events:none}
+#lg-bank{position:absolute;bottom:0;left:0;right:0;height:95px;background:#2e5a18;border-top:3px solid #1c3d0e;z-index:2;pointer-events:none}
+#lg-hud{display:flex;justify-content:space-between;align-items:center}
+#lg-lives{font-size:16px;letter-spacing:2px}
+#lg-score-box{color:#8dc98d;font-size:13px;font-weight:500}
+#lg-streak-pill{background:#b8860b;color:#fff8dc;font-size:11px;font-weight:500;padding:2px 9px;border-radius:20px;margin-left:8px;display:none}
+#lg-timer-wrap{margin:6px 0 5px;background:rgba(0,0,0,0.25);border-radius:4px;overflow:hidden;height:5px}
+#lg-timer-bar{height:100%;background:#5cb85c;width:100%;transition:width 1s linear,background 1s}
+#lg-q{color:#d4efcc;font-size:14px;font-weight:500;line-height:1.45;min-height:40px}
+#lg-domain{color:#6aaa6a;font-size:11px;margin-bottom:3px}
+.lp{position:absolute;width:148px;height:74px;border-radius:50%;background:#23874a;border:3px solid #145c30;display:flex;align-items:center;justify-content:center;cursor:pointer;text-align:center;padding:8px 10px;font-size:11.5px;font-weight:500;color:#e0f5e0;line-height:1.35;pointer-events:auto;z-index:6;transition:transform 0.12s}
+.lp:hover{transform:scale(1.08)}
+.lp.good{background:#0f5c2a;border-color:#0a3d1c;pointer-events:none}
+.lp.bad{background:#7a1a1a;border-color:#5c0e0e;pointer-events:none}
+.lp.reveal{background:#0f5c2a;border-color:#0a3d1c;pointer-events:none;opacity:0.7}
+#lg-frog{position:absolute;font-size:32px;line-height:1;z-index:10;pointer-events:none;transition:left 0.42s cubic-bezier(0.22,0.61,0.36,1),top 0.42s cubic-bezier(0.22,0.61,0.36,1)}
+#lg-ripple{position:absolute;font-size:26px;z-index:11;pointer-events:none;opacity:0;transition:opacity 0.25s}
+#lg-feedback{position:absolute;top:155px;left:50%;transform:translateX(-50%);color:#ffe066;font-size:13px;font-weight:500;z-index:15;pointer-events:none;opacity:0;transition:opacity 0.3s;white-space:nowrap;background:rgba(0,0,0,0.45);padding:4px 12px;border-radius:20px}
+#lg-progress{color:#5a8a5a;font-size:11px;text-align:right;margin-top:2px}
+.water-line{position:absolute;left:0;right:0;height:1px;background:rgba(255,255,255,0.05);pointer-events:none}
+.bank-deco{position:absolute;background:#23874a;border-radius:50%;opacity:0.45;pointer-events:none}
+#lg-overlay{display:none;position:absolute;inset:0;background:rgba(0,0,0,0.8);z-index:30;align-items:center;justify-content:center;flex-direction:column}
+#lg-overlay.show{display:flex}
+#lg-obox{background:#1a3a0e;border:2px solid #3a7a22;border-radius:14px;padding:30px 38px;text-align:center;color:#d4f0cc;max-width:320px}
+#lg-obox h3{font-size:22px;font-weight:500;margin-bottom:10px}
+#lg-obox p{font-size:13px;color:#8dc98d;margin:4px 0}
+#lg-restart{margin-top:18px;background:#23874a;color:#e0f5e0;border:none;padding:11px 28px;border-radius:8px;font-size:14px;cursor:pointer;font-weight:500;width:100%}
+#lg-restart:hover{background:#1a6638}
+#lg-start{display:flex;position:absolute;inset:0;background:rgba(0,0,0,0.82);z-index:30;align-items:center;justify-content:center}
+#lg-startbox{background:#1a3a0e;border:2px solid #3a7a22;border-radius:14px;padding:30px 38px;text-align:center;color:#d4f0cc;max-width:340px}
+#lg-startbox h3{font-size:20px;font-weight:500;margin-bottom:8px}
+#lg-startbox p{font-size:13px;color:#8dc98d;line-height:1.5;margin:6px 0}
+#lg-goBtn{margin-top:18px;background:#23874a;color:#e0f5e0;border:none;padding:12px 32px;border-radius:8px;font-size:15px;cursor:pointer;font-weight:500;width:100%}
+#lg-goBtn:hover{background:#1a6638}
+</style>
+
+<h2 class="sr-only">SC-900 Leap Frog — Microsoft Security Concepts Learning Game</h2>
+
+<div id="lg">
+  <div id="lg-top">
+    <div id="lg-hud">
+      <div>
+        <span id="lg-lives">❤️❤️❤️</span>
+        <span id="lg-streak-pill">🔥 x<span id="lg-streak-num">0</span></span>
+      </div>
+      <div id="lg-score-box">Score: <span id="lg-score">0</span></div>
+    </div>
+    <div id="lg-timer-wrap"><div id="lg-timer-bar"></div></div>
+    <div id="lg-domain"></div>
+    <div id="lg-q">Get ready...</div>
+    <div id="lg-progress"></div>
+  </div>
+
+  <div id="lg-water">
+    <div class="water-line" style="top:60px"></div>
+    <div class="water-line" style="top:140px"></div>
+    <div class="water-line" style="top:220px"></div>
+    <div class="water-line" style="top:300px"></div>
+  </div>
+
+  <div id="lg-bank">
+    <div class="bank-deco" style="width:55px;height:26px;left:24px;top:18px"></div>
+    <div class="bank-deco" style="width:40px;height:20px;right:60px;top:28px"></div>
+    <div class="bank-deco" style="width:30px;height:15px;left:160px;top:40px"></div>
+    <div class="bank-deco" style="width:45px;height:22px;right:180px;top:15px"></div>
+  </div>
+
+  <div id="lg-frog">🐸</div>
+  <div id="lg-ripple">💦</div>
+  <div id="lg-feedback"></div>
+
+  <div id="lg-overlay">
+    <div id="lg-obox">
+      <h3 id="lg-over-title">Game Over</h3>
+      <p id="lg-over-msg"></p>
+      <p id="lg-over-sub"></p>
+      <button id="lg-restart" onclick="lgRestart()">Play Again</button>
+    </div>
+  </div>
+
+  <div id="lg-start">
+    <div id="lg-startbox">
+      <h3>🐸 SC-900 Leap Frog</h3>
+      <p>Jump to the lily pad with the <strong>correct answer</strong>. Wrong jump = splash. Timer runs out = splash. 3 lives. 25 questions total.</p>
+      <p style="margin-top:10px;color:#6aaa6a">Covers: Zero Trust · Entra ID · Defender · Sentinel · Purview · Compliance</p>
+      <button id="lg-goBtn" onclick="lgStart()">Start Jumping!</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const QS=[
+  {d:"Zero Trust",q:"What does Zero Trust assume about every request?",a:"Never trust, always verify",w:["Trust internal traffic","Verify once, trust always"]},
+  {d:"Entra ID",q:"Microsoft Entra ID is primarily a(n)...",a:"Identity & access service",w:["Firewall platform","Endpoint scanner"]},
+  {d:"Sentinel",q:"Which tool is Microsoft's cloud-native SIEM?",a:"Microsoft Sentinel",w:["Defender for Cloud","Azure Monitor"]},
+  {d:"Identity",q:"What does MFA stand for?",a:"Multi-Factor Authentication",w:["Managed Firewall Access","Multi-Form Application"]},
+  {d:"Zero Trust",q:"Giving users only the access they need is...",a:"Least privilege",w:["Zero Trust policy","Defense in depth"]},
+  {d:"Compliance",q:"Which Microsoft service manages & enrolls mobile devices?",a:"Microsoft Intune",w:["Defender for Endpoint","Azure Policy"]},
+  {d:"Compliance",q:"What does DLP stand for?",a:"Data Loss Prevention",w:["Device Login Policy","Dynamic Link Protocol"]},
+  {d:"Defender",q:"Azure DDoS Protection defends against...",a:"Volumetric network attacks",w:["Phishing emails","Password spraying"]},
+  {d:"Entra ID",q:"Conditional Access grants or denies access based on...",a:"User, location & device risk",w:["IP address only","Password strength only"]},
+  {d:"Compliance",q:"Microsoft Compliance Manager provides...",a:"A compliance score & guidance",w:["Threat detection alerts","Network firewall rules"]},
+  {d:"Sentinel",q:"SIEM stands for...",a:"Security Info & Event Mgmt",w:["System Identity Exchange","Secure Internet Event Monitor"]},
+  {d:"Defender",q:"Defender for Cloud is primarily a...",a:"Cloud security posture tool",w:["Email filter service","VPN management tool"]},
+  {d:"Entra ID",q:"PIM in Entra ID stands for...",a:"Privileged Identity Mgmt",w:["Policy Integration Module","Personal Identity Monitor"]},
+  {d:"Concepts",q:"The CIA Triad stands for...",a:"Confidentiality, Integrity, Availability",w:["Compliance, Identity, Access","Control, Inspect, Audit"]},
+  {d:"Compliance",q:"Azure Policy is used to...",a:"Enforce resource compliance rules",w:["Manage user passwords","Configure VPN tunnels"]},
+  {d:"Identity",q:"SSO stands for...",a:"Single Sign-On",w:["Secure Socket Operation","System Security Override"]},
+  {d:"Entra ID",q:"Identity Protection in Entra ID detects...",a:"Risky sign-ins & users",w:["Malware on devices","Firewall violations"]},
+  {d:"Purview",q:"eDiscovery in Microsoft Purview helps with...",a:"Legal search & content hold",w:["Email encryption setup","Device enrollment"]},
+  {d:"Identity",q:"A Managed Identity in Azure provides...",a:"Automatic app credentials",w:["Admin user accounts","VPN certificates"]},
+  {d:"Purview",q:"Microsoft Purview is used to...",a:"Classify & protect sensitive data",w:["Block DDoS attacks","Manage VM scaling"]},
+  {d:"Defender",q:"Secure Score in Microsoft 365 measures...",a:"Your overall security posture",w:["Uptime percentage","Storage capacity"]},
+  {d:"Zero Trust",q:"Which Zero Trust pillar involves verifying every identity?",a:"Verify explicitly",w:["Assume breach","Use least privilege"]},
+  {d:"Defender",q:"Defender for Office 365 primarily protects against...",a:"Email threats & phishing",w:["DDoS floods","Insider privilege abuse"]},
+  {d:"Identity",q:"Which technology enables passwordless sign-in?",a:"FIDO2 / Windows Hello",w:["Azure Firewall","Microsoft Sentinel"]},
+  {d:"Concepts",q:"The shared responsibility model means...",a:"Provider & customer share security duties",w:["Microsoft handles everything","Customer handles everything"]},
+];
+
+let st={};
+function shuffle(a){let b=[...a];for(let i=b.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]]}return b}
+
+function lgStart(){
+  document.getElementById('lg-start').style.display='none';
+  lgInit();
+}
+
+function lgInit(){
+  st={qs:shuffle(QS),qi:0,score:0,streak:0,lives:3,locked:false,pads:[],raf:null,ti:null,tLeft:15,tMax:15};
+  updateHUD();
+  document.getElementById('lg-overlay').classList.remove('show');
+  const frog=document.getElementById('lg-frog');
+  frog.style.transition='none';
+  const gw=document.getElementById('lg').offsetWidth;
+  frog.style.left=(gw/2-16)+'px';
+  frog.style.top='520px';
+  frog.textContent='🐸';
+  clearPads();
+  setTimeout(()=>loadQ(),120);
+}
+
+function updateHUD(){
+  const h='❤️'.repeat(st.lives)+'🖤'.repeat(3-st.lives);
+  document.getElementById('lg-lives').textContent=h;
+  document.getElementById('lg-score').textContent=st.score;
+  const sp=document.getElementById('lg-streak-pill');
+  if(st.streak>=2){sp.style.display='inline';document.getElementById('lg-streak-num').textContent=st.streak;}
+  else{sp.style.display='none';}
+}
+
+function clearPads(){
+  const c=document.getElementById('lg');
+  st.pads.forEach(p=>{if(p.el&&p.el.parentNode)p.el.parentNode.removeChild(p.el)});
+  st.pads=[];
+}
+
+function loadQ(){
+  if(st.qi>=st.qs.length){endGame(true);return;}
+  st.locked=false;
+  clearPads();
+  clearInterval(st.ti);
+  cancelAnimationFrame(st.raf);
+  const q=st.qs[st.qi];
+  document.getElementById('lg-domain').textContent=q.d+' ·';
+  document.getElementById('lg-q').textContent=q.q;
+  document.getElementById('lg-progress').textContent=(st.qi+1)+' / '+st.qs.length;
+  document.getElementById('lg-feedback').style.opacity='0';
+
+  const answers=shuffle([q.a,...q.w]);
+  const gEl=document.getElementById('lg');
+  const gw=gEl.offsetWidth;
+  const yPos=[175,285,395];
+
+  answers.forEach((ans,i)=>{
+    const el=document.createElement('div');
+    el.className='lp';
+    el.textContent=ans;
+    el.dataset.correct=(ans===q.a)?'1':'0';
+    const startX=gw+30+i*80;
+    el.style.left=startX+'px';
+    el.style.top=yPos[i]+'px';
+    el.addEventListener('click',()=>onPad(el,q.a));
+    gEl.appendChild(el);
+    st.pads.push({el,x:startX,y:yPos[i],speed:48+Math.random()*12});
+  });
+
+  // Timer
+  st.tLeft=st.tMax;
+  updateTimer();
+  st.ti=setInterval(()=>{
+    st.tLeft=Math.max(0,st.tLeft-1);
+    updateTimer();
+    if(st.tLeft<=0&&!st.locked){clearInterval(st.ti);onTimeout();}
+  },1000);
+
+  // Pad animation
+  let last=null;
+  function animP(ts){
+    if(st.locked)return;
+    if(!last)last=ts;
+    const dt=(ts-last)/1000;last=ts;
+    const gw2=document.getElementById('lg').offsetWidth;
+    st.pads.forEach(p=>{
+      p.x-=p.speed*dt;
+      if(p.x<-160)p.x=gw2+10;
+      p.el.style.left=p.x+'px';
+    });
+    st.raf=requestAnimationFrame(animP);
+  }
+  st.raf=requestAnimationFrame(animP);
+
+  // Reset frog
+  const frog=document.getElementById('lg-frog');
+  setTimeout(()=>{
+    frog.style.transition='none';
+    const gw2=document.getElementById('lg').offsetWidth;
+    frog.style.left=(gw2/2-16)+'px';
+    frog.style.top='520px';
+    frog.textContent='🐸';
+  },30);
+}
+
+function updateTimer(){
+  const pct=(st.tLeft/st.tMax)*100;
+  const bar=document.getElementById('lg-timer-bar');
+  bar.style.width=pct+'%';
+  bar.style.background=pct<30?'#c0392b':pct<60?'#e67e22':'#5cb85c';
+}
+
+function showFeedback(msg,color){
+  const el=document.getElementById('lg-feedback');
+  el.textContent=msg;el.style.color=color;el.style.opacity='1';
+}
+
+function jumpFrogTo(padEl){
+  const px=parseFloat(padEl.style.left);
+  const py=parseFloat(padEl.style.top);
+  const frog=document.getElementById('lg-frog');
+  frog.style.transition='left 0.4s cubic-bezier(0.22,0.61,0.36,1),top 0.4s cubic-bezier(0.22,0.61,0.36,1)';
+  frog.style.left=(px+60)+'px';
+  frog.style.top=(py+20)+'px';
+}
+
+function splash(x,y){
+  const r=document.getElementById('lg-ripple');
+  r.style.left=(x+45)+'px';r.style.top=(y+15)+'px';r.style.opacity='1';
+  setTimeout(()=>{r.style.opacity='0';},700);
+}
+
+function onPad(el,correct){
+  if(st.locked)return;
+  st.locked=true;
+  clearInterval(st.ti);cancelAnimationFrame(st.raf);
+  const isGood=el.dataset.correct==='1';
+  jumpFrogTo(el);
+
+  if(isGood){
+    el.classList.add('good');
+    const bonus=Math.max(10,10+st.streak*3);
+    st.score+=bonus;st.streak++;updateHUD();
+    showFeedback(st.streak>=3?'🔥 On fire! +'+bonus:'+'+bonus+' pts','#ffe066');
+    setTimeout(()=>{st.qi++;loadQ();},950);
+  } else {
+    el.classList.add('bad');
+    st.pads.forEach(p=>{if(p.el.dataset.correct==='1')p.el.classList.add('reveal');});
+    st.streak=0;st.lives--;updateHUD();
+    showFeedback('Splash! ❌','#ff6b6b');
+    setTimeout(()=>{
+      const frog=document.getElementById('lg-frog');
+      splash(parseFloat(el.style.left),parseFloat(el.style.top));
+      frog.textContent='💦';
+      setTimeout(()=>{
+        if(st.lives<=0){endGame(false);}
+        else{st.qi++;loadQ();}
+      },900);
+    },500);
+  }
+}
+
+function onTimeout(){
+  if(st.locked)return;
+  st.locked=true;cancelAnimationFrame(st.raf);
+  st.streak=0;st.lives--;updateHUD();
+  showFeedback('Time\'s up! 💧','#ff9944');
+  const frog=document.getElementById('lg-frog');
+  const gw=document.getElementById('lg').offsetWidth;
+  frog.style.transition='left 0.4s,top 0.4s';
+  frog.style.left=(gw/2-16)+'px';frog.style.top='360px';
+  setTimeout(()=>{
+    frog.textContent='💦';
+    setTimeout(()=>{
+      if(st.lives<=0)endGame(false);else{st.qi++;loadQ();}
+    },900);
+  },500);
+}
+
+function endGame(won){
+  clearInterval(st.ti);cancelAnimationFrame(st.raf);clearPads();
+  const ov=document.getElementById('lg-overlay');
+  document.getElementById('lg-over-title').textContent=won?'🎉 Complete!':'💦 All Splashed Out!';
+  document.getElementById('lg-over-msg').textContent=won
+    ?'You conquered all '+st.qs.length+' SC-900 questions!'
+    :'You answered '+st.qi+' question'+(st.qi!==1?'s':'')+' correctly.';
+  document.getElementById('lg-over-sub').textContent='Final Score: '+st.score+' pts'+(won?' — You\'re ready for SC-900!':' — Keep studying!');
+  ov.classList.add('show');
+}
+
+function lgRestart(){lgInit();}
+</script>
